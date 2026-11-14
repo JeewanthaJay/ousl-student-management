@@ -55,14 +55,16 @@ jobs:
           chmod +x mvnw
           ./mvnw -B clean verify
 
+      
       - name: SonarCloud SAST and Quality Gate
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          ./mvnw -B sonar:sonar \
+          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar \
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }} \
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }} \
             -Dsonar.qualitygate.wait=true
+
 
       - name: Build Docker image
         run: |
