@@ -55,7 +55,6 @@ jobs:
           chmod +x mvnw
           ./mvnw -B clean verify
 
-      
       - name: SonarCloud SAST and Quality Gate
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -65,13 +64,12 @@ jobs:
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }} \
             -Dsonar.qualitygate.wait=true
 
-
       - name: Build Docker image
         run: |
           docker build -t $IMAGE_NAME:$IMAGE_TAG .
 
       - name: Trivy Critical Vulnerability Scan
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: student-management:${{ github.sha }}
           format: table
@@ -82,7 +80,7 @@ jobs:
 
       - name: Configure AWS credentials using OIDC
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           role-to-assume: ${{ vars.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
@@ -90,7 +88,7 @@ jobs:
       - name: Login to Amazon ECR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@d71acafb877819c463f4efa25c0be407a9913780 # v2.0.1
 
       - name: Tag and push image to Amazon ECR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
